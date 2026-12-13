@@ -423,10 +423,16 @@
     document.getElementById("qris-image").src = cfg.qrisImage || "";
     document.getElementById("bg-music").src = cfg.musicUrl || "";
 
-    const gallery = cfg.gallery || [];
-    document.getElementById("cover-photo").src = gallery[0] || "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85";
-    ["portrait-groom", "portrait-bride", "couple-groom-photo", "couple-bride-photo"].forEach((id, idx) => {
-      document.getElementById(id).src = gallery[(idx % 2) + 1] || gallery[0] || "";
+    const gallery = Array.isArray(cfg.gallery) ? cfg.gallery : [];
+    const coverImage = cfg.coverImage || gallery[0] || "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85";
+    const groomImage = cfg.groomImage || gallery[1] || gallery[0] || "";
+    const brideImage = cfg.brideImage || gallery[2] || gallery[0] || "";
+    document.getElementById("cover-photo").src = coverImage;
+    ["portrait-groom", "couple-groom-photo"].forEach(id => {
+      document.getElementById(id).src = groomImage;
+    });
+    ["portrait-bride", "couple-bride-photo"].forEach(id => {
+      document.getElementById(id).src = brideImage;
     });
 
     ["story-one", "story-two", "story-three"].forEach((id, idx) => {
@@ -812,6 +818,10 @@
 
       revealGroups.forEach((items, section) => {
         const groupedByEffect = new Map();
+        const sectionRect = section.getBoundingClientRect();
+        const sectionAlreadyVisible =
+          sectionRect.top <= window.innerHeight * 0.85 && sectionRect.bottom >= 0;
+
         items.forEach(item => {
           const key = Object.keys(item.fromVars)[0];
           if (!groupedByEffect.has(key)) groupedByEffect.set(key, { fromVars: item.fromVars, elements: [] });
@@ -819,14 +829,25 @@
         });
 
         groupedByEffect.forEach(group => {
-          gsap.from(group.elements, {
-            ...(reducedMotion ? {} : group.fromVars),
-            autoAlpha: 0,
-            duration: reducedMotion ? 0.45 : 0.85,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: { trigger: section, start: "top 85%", once: true }
+          const fromVars = reducedMotion ? {} : group.fromVars;
+          const toVars = {};
+          Object.keys(group.fromVars).forEach(property => {
+            toVars[property] = 0;
           });
+          gsap.fromTo(group.elements,
+            { ...fromVars, autoAlpha: 0 },
+            {
+              ...toVars,
+              autoAlpha: 1,
+              duration: reducedMotion ? 0.45 : 0.85,
+              stagger: 0.1,
+              ease: "power3.out",
+              clearProps: "transform,opacity,visibility",
+              ...(sectionAlreadyVisible ? {} : {
+                scrollTrigger: { trigger: section, start: "top 85%", once: true }
+              })
+            }
+          );
         });
       });
 
@@ -848,15 +869,28 @@
       });
 
       kineticHeadings.forEach(({ element, characters }) => {
-        gsap.from(characters, {
-          yPercent: reducedMotion ? 24 : 90,
-          rotationX: reducedMotion ? -8 : -45,
-          autoAlpha: 0,
-          duration: reducedMotion ? 0.45 : 0.75,
-          stagger: reducedMotion ? 0.015 : 0.035,
-          ease: "power4.out",
-          scrollTrigger: { trigger: element, start: "top 88%", once: true }
-        });
+        const headingRect = element.getBoundingClientRect();
+        const headingAlreadyVisible =
+          headingRect.top <= window.innerHeight * 0.88 && headingRect.bottom >= 0;
+        gsap.fromTo(characters,
+          {
+            yPercent: reducedMotion ? 24 : 90,
+            rotationX: reducedMotion ? -8 : -45,
+            autoAlpha: 0
+          },
+          {
+            yPercent: 0,
+            rotationX: 0,
+            autoAlpha: 1,
+            duration: reducedMotion ? 0.45 : 0.75,
+            stagger: reducedMotion ? 0.015 : 0.035,
+            ease: "power4.out",
+            clearProps: "transform,opacity,visibility",
+            ...(headingAlreadyVisible ? {} : {
+              scrollTrigger: { trigger: element, start: "top 88%", once: true }
+            })
+          }
+        );
       });
 
       const marquee = document.getElementById("quote-marquee");
