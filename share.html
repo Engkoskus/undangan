@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Sharelink Undangan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./config.js"></script>
+</head>
+<body class="min-h-screen bg-stone-50 text-stone-800 antialiased">
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+          Khusus Mempelai
+        </span>
+        <h1 class="mt-2 text-2xl font-bold text-stone-900">Generator Link Undangan</h1>
+        <p id="coupleSubtitle" class="text-sm text-stone-600 mt-0.5">
+          Buat link &amp; kirim undangan WhatsApp ke daftar tamu.
+        </p>
+      </div>
+      <a href="./index.html" target="_blank"
+         class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 transition">
+        Lihat Undangan
+      </a>
+    </header>
+
+    <!-- Form Input -->
+    <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-5">
+      <div>
+        <label for="baseUrlInput" class="block text-xs font-semibold text-stone-700 mb-1.5">
+          Link Utama Undangan
+        </label>
+        <input id="baseUrlInput" type="url"
+               class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+               placeholder="https://undangan-anda.vercel.app/" />
+        <p class="mt-1 text-[11px] text-stone-500">
+          Otomatis terisi sesuai domain saat ini. Ubah jika link undangan berada di alamat lain.
+        </p>
+      </div>
+
+      <div>
+        <label for="guestListInput" class="block text-xs font-semibold text-stone-700 mb-1.5">
+          Daftar Tamu (1 baris = 1 tamu)
+        </label>
+        <textarea id="guestListInput" rows="6"
+                  class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Contoh:&#10;Budi Santoso&#10;Siti Aminah, 081234567890&#10;Keluarga Besar Pak Ahmad, 6281298765432"></textarea>
+        <p class="mt-1 text-[11px] text-stone-500">
+          Opsional: tambahkan nomor WA setelah koma (<code>Nama Tamu, 0812xxx</code>) agar tombol <strong>Kirim WA</strong> langsung membuka chat ke nomor tersebut.
+        </p>
+      </div>
+
+      <div>
+        <label for="templateInput" class="block text-xs font-semibold text-stone-700 mb-1.5">
+          Template Pesan WhatsApp
+        </label>
+        <textarea id="templateInput" rows="7"
+                  class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <p class="mt-1 text-[11px] text-stone-500">
+          Gunakan <code>{nama}</code> untuk nama tamu dan <code>{link}</code> untuk link undangan otomatis.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <button id="generateBtn" type="button"
+                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+          Generate Daftar Link
+        </button>
+        <button id="resetStatusBtn" type="button"
+                class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold transition">
+          Reset Status Terkirim
+        </button>
+      </div>
+    </section>
+
+    <!-- Hasil -->
+    <section id="resultSection" class="mt-6 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span id="statTotal" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800">Total: 0</span>
+          <span id="statPending" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">Belum: 0</span>
+          <span id="statSent" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Terkirim: 0</span>
+        </div>
+
+        <div class="inline-flex rounded-xl border border-stone-200 bg-white p-1 text-xs font-semibold">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg bg-stone-900 text-white">Semua</button>
+          <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900">Belum</button>
+          <button type="button" data-filter="sent" class="filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900">Terkirim</button>
+        </div>
+      </div>
+
+      <div id="guestCards" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <script>
+    const cfg = window.INVITATION_CONFIG || {};
+    const STORAGE_KEY = "undangan_share_sent_v1";
+
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const guestListInput = document.getElementById("guestListInput");
+    const templateInput = document.getElementById("templateInput");
+    const generateBtn = document.getElementById("generateBtn");
+    const resetStatusBtn = document.getElementById("resetStatusBtn");
+    const resultSection = document.getElementById("resultSection");
+    const guestCards = document.getElementById("guestCards");
+    const coupleSubtitle = document.getElementById("coupleSubtitle");
+
+    const statTotal = document.getElementById("statTotal");
+    const statPending = document.getElementById("statPending");
+    const statSent = document.getElementById("statSent");
+
+    let currentFilter = "all";
+    let generatedGuests = [];
+
+    function getSentMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSentMap(map) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function markGuestSent(key, isSent) {
+      const map = getSentMap();
+      if (isSent) {
+        map[key] = true;
+      } else {
+        delete map[key];
+      }
+      saveSentMap(map);
+      renderCards();
+    }
+
+    function normalizePhone(raw) {
+      if (!raw) return "";
+      let digits = raw.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      } else if (digits.startsWith("8")) {
+        digits = "62" + digits;
+      }
+      return digits;
+    }
+
+    function parseGuests(rawText) {
+      return rawText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const parts = line.split(/[,|]/);
+          const name = (parts[0] || "").trim();
+          const phone = normalizePhone(parts[1] || "");
+          return { name, phone, key: `${name.toLowerCase()}__${phone}` };
+        })
+        .filter((item) => item.name.length > 0);
+    }
+
+    function buildInviteUrl(baseUrl, guestName) {
+      const cleanBase = baseUrl.trim() || window.location.origin + "/";
+      const url = new URL(cleanBase, window.location.origin);
+      url.searchParams.set("to", guestName);
+      return url.toString();
+    }
+
+    function buildMessage(template, guestName, inviteUrl) {
+      return template
+        .replace(/\{nama\}/gi, guestName)
+        .replace(/\{link\}/gi, inviteUrl);
+    }
+
+    function updateStats(sentMap) {
+      const total = generatedGuests.length;
+      const sent = generatedGuests.filter((g) => Boolean(sentMap[g.key])).length;
+      const pending = total - sent;
+      statTotal.textContent = `Total: ${total}`;
+      statPending.textContent = `Belum: ${pending}`;
+      statSent.textContent = `Terkirim: ${sent}`;
+    }
+
+    function renderCards() {
+      const sentMap = getSentMap();
+      updateStats(sentMap);
+
+      const baseUrl = baseUrlInput.value;
+      const template = templateInput.value;
+
+      const filtered = generatedGuests.filter((g) => {
+        const isSent = Boolean(sentMap[g.key]);
+        if (currentFilter === "pending") return !isSent;
+        if (currentFilter === "sent") return isSent;
+        return true;
+      });
+
+      guestCards.innerHTML = "";
+
+      if (filtered.length === 0) {
+        guestCards.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-500">
+            Tidak ada tamu pada filter ini.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((guest) => {
+        const isSent = Boolean(sentMap[guest.key]);
+        const inviteUrl = buildInviteUrl(baseUrl, guest.name);
+        const waText = buildMessage(template, guest.name, inviteUrl);
+        const waHref = guest.phone
+          ? `https://wa.me/${guest.phone}?text=${encodeURIComponent(waText)}`
+          : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border p-4 bg-white shadow-sm transition ${
+          isSent ? "border-emerald-200 bg-emerald-50/40" : "border-stone-200"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-stone-900">${escapeHtml(guest.name)}</h3>
+                ${guest.phone ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">+${escapeHtml(guest.phone)}</span>` : ""}
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                  isSent ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                }">
+                  ${isSent ? "Sudah Dikirim" : "Belum Dikirim"}
+                </span>
+              </div>
+              <p class="mt-1.5 text-xs text-stone-500 break-all">${escapeHtml(inviteUrl)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+                 data-action="wa" data-key="${escapeHtml(guest.key)}"
+                 class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                Kirim WA
+              </a>
+              <button type="button" data-action="copy-msg" data-key="${escapeHtml(guest.key)}"
+                      class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold transition">
+                Salin Pesan
+              </button>
+              <button type="button" data-action="copy-link" data-key="${escapeHtml(guest.key)}"
+                      class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold transition">
+                Salin Link
+              </button>
+              <button type="button" data-action="toggle-sent" data-key="${escapeHtml(guest.key)}"
+                      class="px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-500 hover:text-stone-800 transition">
+                ${isSent ? "Tandai Belum" : "Tandai Terkirim"}
+              </button>
+            </div>
+          </div>
+        `;
+
+        const waBtn = card.querySelector('[data-action="wa"]');
+        waBtn.addEventListener("click", () => {
+          markGuestSent(guest.key, true);
+        });
+
+        const copyMsgBtn = card.querySelector('[data-action="copy-msg"]');
+        copyMsgBtn.addEventListener("click", async () => {
+          await copyText(waText, copyMsgBtn, "Tersalin!");
+          markGuestSent(guest.key, true);
+        });
+
+        const copyLinkBtn = card.querySelector('[data-action="copy-link"]');
+        copyLinkBtn.addEventListener("click", async () => {
+          await copyText(inviteUrl, copyLinkBtn, "Link Tersalin!");
+        });
+
+        const toggleBtn = card.querySelector('[data-action="toggle-sent"]');
+        toggleBtn.addEventListener("click", () => {
+          markGuestSent(guest.key, !isSent);
+        });
+
+        guestCards.appendChild(card);
+      });
+    }
+
+    async function copyText(text, buttonEl, successLabel) {
+      const original = buttonEl.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        buttonEl.textContent = successLabel;
+        setTimeout(() => {
+          buttonEl.textContent = original;
+        }, 1400);
+      } catch {
+        alert("Gagal menyalin otomatis. Silakan salin manual.");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Init defaults
+    (function init() {
+      const defaultBase = window.location.href.replace(/\/share\.html.*$/i, "/");
+      baseUrlInput.value = defaultBase;
+
+      const couple = cfg.coupleShortName || "Mempelai";
+      coupleSubtitle.textContent = `Undangan Pernikahan ${couple} — Buat link & kirim WhatsApp ke daftar tamu.`;
+
+      templateInput.value =
+        `Assalamu'alaikum Wr. Wb.\n\n` +
+        `Yth. Bapak/Ibu/Saudara/i *{nama}*,\n` +
+        `Tanpa mengurangi rasa hormat, kami mengundang Anda untuk menghadiri acara pernikahan *${couple}*.\n\n` +
+        `Informasi lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:\n` +
+        `{link}\n\n` +
+        `Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir. Terima kasih.`;
+    })();
+
+    generateBtn.addEventListener("click", () => {
+      generatedGuests = parseGuests(guestListInput.value);
+      if (generatedGuests.length === 0) {
+        alert("Masukkan minimal satu nama tamu.");
+        return;
+      }
+      resultSection.classList.remove("hidden");
+      renderCards();
+    });
+
+    resetStatusBtn.addEventListener("click", () => {
+      if (confirm("Reset semua status 'Sudah Dikirim'?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        if (generatedGuests.length > 0) renderCards();
+      }
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.className = "filter-btn px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900";
+        });
+        btn.className = "filter-btn px-3 py-1.5 rounded-lg bg-stone-900 text-white";
+        renderCards();
+      });
+    });
+  </script>
+</body>
+</html>
