@@ -25,6 +25,8 @@ window.INVITATION_CONFIG = {
   bankHolder: "a.n. Romeo Montague",
   qrisImage: "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=00020101021126580014ID.CO.QRIS.WWW",
   qrisNmid: "NMID: ID1026000000001",
+  supabaseUrl: "https://kuiqnarpflgdrrcrmxuz.supabase.co",
+  supabasePublicKey: "sb_publishable_FuozBEgE_vdyUuMzpuJ_dw_vB506WWK",
   gallery: [
     "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80",
     "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80",
