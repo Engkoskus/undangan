@@ -467,10 +467,12 @@
     const brideImage = cfg.brideImage || gallery[2] || gallery[0] || "";
     document.getElementById("cover-photo").src = coverImage;
     ["portrait-groom", "couple-groom-photo"].forEach(id => {
-      document.getElementById(id).src = groomImage;
+      const el = document.getElementById(id);
+      if (el) el.src = groomImage;
     });
     ["portrait-bride", "couple-bride-photo"].forEach(id => {
-      document.getElementById(id).src = brideImage;
+      const el = document.getElementById(id);
+      if (el) el.src = brideImage;
     });
 
     ["story-one", "story-two", "story-three"].forEach((id, idx) => {
