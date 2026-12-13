@@ -17,6 +17,8 @@ window.INVITATION_CONFIG = {
   venueName: "Kediaman Mempelai Wanita",
   venueAddress: "Jl. Melati No. 12, Desa Sangkanurip, Kab. Kuningan",
   mapsUrl: "https://maps.google.com",
+  entertainment: "",
+  turutMengundang: "",
   musicUrl: "./assets/music.wav",
   bankName: "Bank BCA",
   bankAccount: "1234567890",

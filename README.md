@@ -7,7 +7,7 @@ Proyek ini tidak memerlukan proses build. File HTML dan aset berada langsung di 
 
 ## Cara Edit Konten
 1. Buka `admin.html` di browser (atau akses `/admin` setelah deploy).
-2. Ubah data mempelai, tanggal, lokasi, rekening, foto cover, foto tiap mempelai, galeri, dan QRIS.
+2. Ubah data mempelai, tanggal, lokasi, hiburan, turut mengundang, rekening, foto cover, foto tiap mempelai, galeri, dan QRIS.
 3. Klik **Live Preview** untuk mengecek tampilan.
 4. Klik **Download config.js**, lalu timpa file `config.js` di folder proyek ini dan lakukan `git push`.
 
