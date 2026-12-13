@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&family=Kaushan+Script&display=swap" rel="stylesheet">
   <style>
     :root {
       --ink: #2d3028;
@@ -19,6 +19,7 @@
     html { background: #20231d; }
     body { font-family: "DM Sans", sans-serif; }
     .font-display { font-family: "Italiana", serif; }
+    .font-brand-script { font-family: "Kaushan Script", cursive; }
     .paper {
       background-color: var(--cream);
       background-image:
@@ -389,17 +390,23 @@
       </div>
     </section>
 
-    <footer class="relative min-h-[340px] overflow-hidden bg-[#2d3028] px-8 py-16 text-center text-white">
+    <footer class="relative min-h-[340px] overflow-hidden bg-[#2d3028] px-8 pt-16 pb-32 text-center text-white">
       <div class="leaf -left-24 top-[-60px]"></div>
       <div class="leaf -right-24 bottom-[-80px] rotate-[150deg]"></div>
       <p class="reveal text-[10px] uppercase tracking-[0.32em] text-[#d7c696]">Thank You</p>
       <h3 id="footer-names" class="reveal delay-1 mt-5 font-display text-[42px] leading-tight"></h3>
       <p class="reveal delay-2 mx-auto mt-5 max-w-[310px] text-xs leading-7 text-white/60">Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih yang sebesar-besarnya.</p>
       <div class="reveal delay-3 mx-auto mt-7 h-px w-12 bg-[#d7c696]/70"></div>
-      <p class="reveal delay-3 mt-6 text-[10px] tracking-wide text-white/55">Created by Warung Faiz</p>
-      <a class="reveal delay-3 mt-1 inline-block break-all text-[10px] text-[#d7c696] underline underline-offset-4 transition hover:text-white" href="https://warung-faiz-v312.vercel.app" target="_blank" rel="noopener noreferrer">
-        https://warung-faiz-v312.vercel.app
-      </a>
+      <div class="reveal delay-3 mt-6">
+        <p class="text-[9px] uppercase tracking-[0.22em] text-white/55">Created by</p>
+        <p class="mt-1 flex items-baseline justify-center gap-1">
+          <span class="text-[25px] font-semibold tracking-tight text-[#f7f4ec]">WARUNG</span>
+          <span class="font-brand-script text-[34px] leading-none text-[#f97316]">Faiz</span>
+        </p>
+        <a class="mt-2 block break-all text-[10px] text-[#d7c696] underline underline-offset-4 transition hover:text-white" href="https://warung-faiz-v312.vercel.app" target="_blank" rel="noopener noreferrer">
+          https://warung-faiz-v312.vercel.app
+        </a>
+      </div>
     </footer>
 
     <div id="loading-bar" class="fixed left-0 top-0 z-[80] h-[2px] w-0 bg-[#d7c696] transition-[width] duration-700"></div>
