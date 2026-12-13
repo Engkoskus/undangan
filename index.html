@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undangan Pernikahan Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2d3028;
+      --sage: #69715a;
+      --sage-dark: #4c533f;
+      --cream: #f7f4ec;
+      --gold: #b79a62;
+    }
+    html { background: #20231d; }
+    body { font-family: "DM Sans", sans-serif; }
+    .font-display { font-family: "Italiana", serif; }
+    .paper {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(183,154,98,.08), transparent 18%),
+        radial-gradient(circle at 85% 70%, rgba(105,113,90,.08), transparent 22%);
+    }
+    .cover-image {
+      transition: transform 8s cubic-bezier(.22,1,.36,1);
+    }
+    .cover-open .cover-image { transform: scale(1.08); }
+    .split-word { display: inline-block; overflow: hidden; vertical-align: top; }
+    .split-char { display: inline-block; transform-origin: 50% 50%; }
+    .hero-name-char { visibility: hidden; }
+    .orbit {
+      width: 210px;
+      height: 210px;
+      border: 1px solid rgba(183,154,98,.55);
+      border-radius: 50%;
+    }
+    .orbit::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(183,154,98,.28);
+      border-radius: 50%;
+    }
+    .orbit-text { transform-origin: 50% 50%; }
+    .marquee-track { display: flex; width: max-content; will-change: transform; }
+    .marquee-copy { flex: 0 0 auto; white-space: nowrap; }
+    .cover-ambient { overflow: hidden; mix-blend-mode: screen; }
+    .cover-orb {
+      position: absolute;
+      width: clamp(170px, 48vw, 280px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(213,189,135,.38), rgba(183,154,98,.12) 38%, transparent 72%);
+      filter: blur(22px);
+      opacity: .7;
+      will-change: transform;
+    }
+    .cover-orb-one { top: 5%; left: -18%; }
+    .cover-orb-two { top: 30%; right: -20%; }
+    .cover-orb-three { bottom: -24%; left: 28%; }
+    .home-ambient {
+      background-size: 170% 170%, 170% 170%;
+      background-position: 0% 0%, 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .countdown-flip { animation: flipNumber 300ms cubic-bezier(.22,1,.36,1); }
+    @keyframes flipNumber {
+      from { opacity: .25; transform: translateY(-7px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #lightbox {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+    #lightbox.is-open { opacity: 1; pointer-events: auto; }
+    #lightbox-img {
+      transform: scale(.94);
+      transition: transform 360ms cubic-bezier(.22,1,.36,1);
+    }
+    #lightbox.is-open #lightbox-img { transform: scale(1); }
+    .wish-enter { animation: wishEnter 500ms cubic-bezier(.22,1,.36,1) both; }
+    @keyframes wishEnter {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .floating-nav {
+      box-shadow: 0 12px 40px rgba(45,48,40,.12);
+      backdrop-filter: blur(18px);
+    }
+    .leaf { position: absolute; width: 130px; height: 230px; border: 1px solid rgba(183,154,98,.22); border-radius: 100% 0 100% 0; transform: rotate(28deg); }
+    .leaf::after { content: ""; position: absolute; width: 1px; height: 190px; background: rgba(183,154,98,.22); left: 50%; top: 18px; transform: rotate(18deg); transform-origin: bottom; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .hero-name-char { visibility: visible; }
+      .marquee-track { transform: none !important; }
+    }
+  </style>
+  <script src="./config.js"></script>
+</head>
+<body class="overflow-hidden text-[#2d3028]" id="body-page">
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <section id="cover" class="fixed inset-0 z-50 overflow-hidden bg-[#26291f] text-white">
+    <img id="cover-photo" alt="Cover Undangan" class="cover-image absolute inset-0 h-full w-full object-cover opacity-65" />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/15 to-black/65"></div>
+    <div class="cover-ambient pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
+      <span class="cover-orb cover-orb-one"></span>
+      <span class="cover-orb cover-orb-two"></span>
+      <span class="cover-orb cover-orb-three"></span>
+    </div>
+    <div class="leaf -left-20 -top-20 rotate-[-18deg]"></div>
+    <div class="leaf -right-24 bottom-[-70px] rotate-[170deg]"></div>
+
+    <div class="relative z-10 flex h-full flex-col items-center justify-center px-8 text-center">
+      <p id="view-coverTitle" class="mb-5 text-[10px] uppercase tracking-[0.38em] text-[#e0cfaa]"></p>
+      <div class="orbit absolute mb-52 flex items-center justify-center">
+        <svg class="orbit-text absolute inset-0 h-full w-full" viewBox="0 0 210 210" aria-hidden="true">
+          <defs>
+            <path id="orbit-text-path" d="M 105,105 m -88,0 a 88,88 0 1,1 176,0 a 88,88 0 1,1 -176,0"></path>
+          </defs>
+          <text fill="#e0cfaa" font-size="8" letter-spacing="2.1">
+            <textPath href="#orbit-text-path">• THE WEDDING INVITATION • SAVE THE DATE</textPath>
+          </text>
+        </svg>
+        <span class="absolute h-2 w-2 rounded-full bg-[#d5bd87] shadow-[0_0_18px_rgba(213,189,135,.8)]"></span>
+      </div>
+      <h1 id="view-coupleShortName" class="font-display relative text-[58px] leading-[0.95] text-white drop-shadow-lg sm:text-[68px]"></h1>
+      <div class="mt-7 h-px w-14 bg-[#d5bd87]"></div>
+      <div class="mt-7 rounded-full border border-white/25 bg-black/20 px-6 py-3 backdrop-blur-md">
+        <p class="mb-1 text-[9px] uppercase tracking-[0.22em] text-white/70">Untuk</p>
+        <p id="guest-name" class="text-sm font-medium text-[#f2dfae]">Tamu Undangan</p>
+      </div>
+      <button onclick="openInvitation()" class="mt-8 flex items-center gap-3 rounded-full border border-white/30 bg-white/10 px-7 py-3.5 text-xs font-medium tracking-wide backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/20">
+        <span class="text-base">✦</span>
+        Buka Undangan
+      </button>
+    </div>
+  </section>
+
+  <div id="lightbox" onclick="closeLightbox()" class="fixed inset-0 z-[70] flex items-center justify-center bg-[#1c1f18]/95 p-5 backdrop-blur-sm">
+    <button onclick="closeLightbox()" class="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-2xl text-white">×</button>
+    <img id="lightbox-img" src="" alt="Preview foto" onclick="event.stopPropagation()" class="max-h-[82vh] max-w-full rounded-md object-contain shadow-2xl" />
+  </div>
+
+  <main class="relative mx-auto min-h-screen max-w-[480px] overflow-hidden bg-[#f7f4ec] shadow-[0_0_80px_rgba(0,0,0,.45)]">
+    <button id="autoscroll-btn" onclick="toggleAutoScroll()" aria-label="Jeda scroll otomatis" class="fixed bottom-[138px] right-4 z-40 hidden h-10 items-center gap-2 rounded-full border border-white/60 bg-[#69715a] px-4 text-[10px] font-medium text-white shadow-lg transition hover:-translate-y-0.5 sm:right-[calc(50%-224px)]">
+      <span id="autoscroll-icon" aria-hidden="true">Ⅱ</span>
+      <span id="autoscroll-label">Jeda scroll</span>
+    </button>
+    <button id="music-btn" onclick="toggleMusic()" class="fixed bottom-[86px] right-4 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-[#69715a] text-white shadow-lg sm:right-[calc(50%-224px)]">
+      <span id="music-icon" class="text-sm">♫</span>
+    </button>
+
+    <nav id="floating-nav" class="floating-nav fixed bottom-4 left-1/2 z-40 hidden -translate-x-1/2 grid-cols-5 rounded-full border border-[#69715a]/10 bg-[#fbfaf6]/90 px-2 py-2 text-[#69715a] sm:left-[calc(50%)]">
+      <a href="#home" class="flex h-10 w-10 items-center justify-center rounded-full text-[9px] transition hover:bg-[#69715a] hover:text-white" title="Beranda">⌂</a>
+      <a href="#couple" class="flex h-10 w-10 items-center justify-center rounded-full text-[9px] transition hover:bg-[#69715a] hover:text-white" title="Mempelai">♡</a>
+      <a href="#event" class="flex h-10 w-10 items-center justify-center rounded-full text-[9px] transition hover:bg-[#69715a] hover:text-white" title="Acara">✦</a>
+      <a href="#gallery" class="flex h-10 w-10 items-center justify-center rounded-full text-[9px] transition hover:bg-[#69715a] hover:text-white" title="Galeri">▧</a>
+      <a href="#wishes" class="flex h-10 w-10 items-center justify-center rounded-full text-[9px] transition hover:bg-[#69715a] hover:text-white" title="Ucapan">◯</a>
+    </nav>
+
+    <section id="home" class="paper home-ambient relative min-h-[720px] px-7 pb-16 pt-20 text-center">
+      <div class="leaf -left-24 top-12 rotate-[145deg]"></div>
+      <p id="view-openingGreeting" class="reveal text-[10px] uppercase tracking-[0.28em] text-[#69715a]"></p>
+      <div class="reveal delay-1 mx-auto mt-5 h-px w-16 bg-[#b79a62]/70"></div>
+      <p id="view-openingText" class="reveal delay-2 mx-auto mt-6 max-w-[350px] text-sm leading-7 text-[#65685e]"></p>
+
+      <div class="relative mt-12 pb-10">
+        <div class="hero-photo-left absolute left-0 top-8 h-[260px] w-[105px] overflow-hidden rounded-t-full rounded-b-[54px] border border-[#b79a62]/30 p-1.5">
+          <img id="portrait-groom" alt="Mempelai pria" class="h-full w-full rounded-t-full rounded-b-[48px] object-cover" />
+        </div>
+        <div class="hero-photo-right absolute right-0 top-14 h-[260px] w-[105px] overflow-hidden rounded-t-full rounded-b-[54px] border border-[#b79a62]/30 p-1.5">
+          <img id="portrait-bride" alt="Mempelai wanita" class="h-full w-full rounded-t-full rounded-b-[48px] object-cover" />
+        </div>
+        <div class="relative z-10 flex h-[340px] flex-col items-center justify-center">
+          <span class="mb-3 text-[10px] uppercase tracking-[0.25em] text-[#b79a62]">The Wedding of</span>
+          <h2 id="view-groomName" class="font-display text-[38px] leading-[1.05]"></h2>
+          <span class="hero-ampersand my-3 font-display text-2xl italic text-[#b79a62]">&amp;</span>
+          <h2 id="view-brideName" class="font-display text-[38px] leading-[1.05]"></h2>
+        </div>
+      </div>
+
+      <div class="reveal relative mx-auto grid max-w-[390px] grid-cols-4 rounded-[22px] border border-[#69715a]/10 bg-white/70 px-3 py-5 shadow-[0_14px_40px_rgba(105,113,90,.08)] backdrop-blur">
+        <div><span id="days" class="countdown-number block font-display text-[30px] text-[#69715a]">00</span><span class="text-[9px] uppercase tracking-widest text-[#919488]">Hari</span></div>
+        <div class="border-l border-[#69715a]/10"><span id="hours" class="countdown-number block font-display text-[30px] text-[#69715a]">00</span><span class="text-[9px] uppercase tracking-widest text-[#919488]">Jam</span></div>
+        <div class="border-l border-[#69715a]/10"><span id="minutes" class="countdown-number block font-display text-[30px] text-[#69715a]">00</span><span class="text-[9px] uppercase tracking-widest text-[#919488]">Menit</span></div>
+        <div class="border-l border-[#69715a]/10"><span id="seconds" class="countdown-number block font-display text-[30px] text-[#69715a]">00</span><span class="text-[9px] uppercase tracking-widest text-[#919488]">Detik</span></div>
+      </div>
+    </section>
+
+    <div class="overflow-hidden border-y border-[#b79a62]/20 bg-[#fdfcf8] py-5 text-[#69715a]" aria-label="Kutipan pernikahan">
+      <div id="quote-marquee" class="marquee-track">
+        <p class="marquee-copy px-5 font-display text-xl italic">“Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan-pasangan untukmu...” <span class="px-5 text-[#b79a62]">✦</span></p>
+        <p class="marquee-copy px-5 font-display text-xl italic" aria-hidden="true">“Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan-pasangan untukmu...” <span class="px-5 text-[#b79a62]">✦</span></p>
+      </div>
+    </div>
+
+    <section id="couple" class="bg-[#69715a] px-7 py-20 text-center text-[#f7f4ec]">
+      <p class="reveal text-[10px] uppercase tracking-[0.32em] text-[#d7c696]">Mempelai</p>
+      <div class="reveal delay-1 mx-auto mt-5 h-px w-12 bg-[#d7c696]/70"></div>
+      <p class="reveal delay-2 mt-7 text-xs leading-7 text-white/70">Dua hati, satu tujuan, dan janji yang tumbuh dalam kasih serta doanya orang-orang tercinta.</p>
+      <div class="mt-10 space-y-8">
+        <article class="reveal-left flex items-center gap-5 text-left">
+          <img id="couple-groom-photo" alt="Mempelai pria" class="h-32 w-28 rounded-t-full rounded-b-[22px] object-cover ring-1 ring-[#d7c696]/50 ring-offset-4 ring-offset-[#69715a]" />
+          <div>
+            <h3 id="view-groomNameCard" class="font-display text-[28px] leading-tight"></h3>
+            <p id="view-groomParents" class="mt-2 text-[11px] leading-5 text-white/65"></p>
+          </div>
+        </article>
+        <article class="reveal-right flex items-center justify-end gap-5 text-right">
+          <div>
+            <h3 id="view-brideNameCard" class="font-display text-[28px] leading-tight"></h3>
+            <p id="view-brideParents" class="mt-2 text-[11px] leading-5 text-white/65"></p>
+          </div>
+          <img id="couple-bride-photo" alt="Mempelai wanita" class="h-32 w-28 rounded-t-full rounded-b-[22px] object-cover ring-1 ring-[#d7c696]/50 ring-offset-4 ring-offset-[#69715a]" />
+        </article>
+      </div>
+    </section>
+
+    <section class="paper px-7 py-20">
+      <div class="reveal text-center">
+        <p class="text-[10px] uppercase tracking-[0.32em] text-[#69715a]">Perjalanan Kami</p>
+        <h3 class="mt-3 font-display text-[38px]">Our Story</h3>
+      </div>
+      <div class="mt-10 border-l border-[#b79a62]/40 pl-6">
+        <article class="reveal relative pb-10">
+          <span class="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#f7f4ec] bg-[#69715a]"></span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#b79a62]">Awal Bertemu</span>
+          <p id="story-one" class="mt-2 text-sm leading-7 text-[#65685e]">Pertemuan sederhana menjadi awal dari sebuah kisah yang dipenuhi ketulusan, tawa, dan keyakinan untuk melangkah bersama.</p>
+        </article>
+        <article class="reveal delay-1 relative pb-10">
+          <span class="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#f7f4ec] bg-[#69715a]"></span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#b79a62]">Melangkah Bersama</span>
+          <p id="story-two" class="mt-2 text-sm leading-7 text-[#65685e]">Dalam waktu yang dibalut doa, kami belajar bahwa kebersamaan adalah rumah terbaik untuk tumbuh dan saling menguatkan.</p>
+        </article>
+        <article class="reveal delay-2 relative">
+          <span class="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#f7f4ec] bg-[#69715a]"></span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#b79a62]">Janji Suci</span>
+          <p id="story-three" class="mt-2 text-sm leading-7 text-[#65685e]">Kini kami mengundang Anda menjadi saksi langkah baru menuju keluarga yang penuh kasih dan keberkahan.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="event" class="bg-[#fdfcf8] px-7 py-20 text-center">
+      <p class="reveal text-[10px] uppercase tracking-[0.32em] text-[#69715a]">Save the Date</p>
+      <h3 class="reveal delay-1 mt-3 font-display text-[38px]">Rangkaian Acara</h3>
+      <div class="mt-10 space-y-4">
+        <article class="reveal-left rounded-[28px] border border-[#69715a]/10 bg-[#f7f4ec] p-7 shadow-[0_18px_50px_rgba(105,113,90,.08)]">
+          <span class="text-[10px] uppercase tracking-[0.28em] text-[#b79a62]">01</span>
+          <h4 id="view-event1Title" class="mt-2 font-display text-[30px]"></h4>
+          <div class="mx-auto my-4 h-px w-12 bg-[#b79a62]/60"></div>
+          <p id="view-event1Date" class="text-sm font-medium"></p>
+          <p id="view-event1Time" class="mt-1 text-xs text-[#7a7d72]"></p>
+        </article>
+        <article class="reveal-right rounded-[28px] border border-[#69715a]/10 bg-[#69715a] p-7 text-white shadow-[0_18px_50px_rgba(105,113,90,.14)]">
+          <span class="text-[10px] uppercase tracking-[0.28em] text-[#d7c696]">02</span>
+          <h4 id="view-event2Title" class="mt-2 font-display text-[30px]"></h4>
+          <div class="mx-auto my-4 h-px w-12 bg-[#d7c696]/60"></div>
+          <p id="view-event2Date" class="text-sm font-medium"></p>
+          <p id="view-event2Time" class="mt-1 text-xs text-white/65"></p>
+        </article>
+      </div>
+      <div class="reveal mt-8 rounded-[28px] bg-white p-7 shadow-[0_18px_50px_rgba(105,113,90,.08)]">
+        <span class="text-[10px] uppercase tracking-[0.24em] text-[#b79a62]">Bertempat di</span>
+        <p id="view-venueName" class="mt-3 font-display text-[24px]"></p>
+        <p id="view-venueAddress" class="mx-auto mt-2 max-w-[300px] text-xs leading-6 text-[#777a70]"></p>
+        <a id="view-mapsUrl" href="#" target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-2 rounded-full bg-[#2d3028] px-6 py-3 text-[11px] font-medium text-white transition duration-300 hover:-translate-y-1">
+          <span>⌖</span> Buka Google Maps
+        </a>
+      </div>
+    </section>
+
+    <section id="gallery" class="paper px-5 py-20 text-center">
+      <p class="reveal text-[10px] uppercase tracking-[0.32em] text-[#69715a]">Moments</p>
+      <h3 class="reveal delay-1 mt-3 font-display text-[38px]">Galeri Bahagia</h3>
+      <p class="reveal delay-2 mb-7 mt-2 text-xs text-[#85887d]">Ketuk foto untuk melihat lebih dekat</p>
+      <div id="view-gallery" class="grid grid-cols-2 gap-2"></div>
+    </section>
+
+    <section class="bg-[#69715a] px-7 py-20 text-center text-white">
+      <p class="reveal text-[10px] uppercase tracking-[0.32em] text-[#d7c696]">Wedding Gift</p>
+      <h3 class="reveal delay-1 mt-3 font-display text-[38px]">Amplop Digital</h3>
+      <p class="reveal delay-2 mx-auto mt-3 max-w-[320px] text-xs leading-6 text-white/65">Doa restu Anda merupakan hadiah terindah bagi kami. Namun bila berkenan, tanda kasih dapat disampaikan melalui amplop digital.</p>
+      <div class="mt-8 space-y-4">
+        <article class="reveal rounded-[24px] bg-[#fdfcf8] p-6 text-[#2d3028]">
+          <p id="view-bankName" class="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#69715a]"></p>
+          <p id="view-bankAccount" class="mt-2 font-display text-[26px] tracking-[0.08em]"></p>
+          <p id="view-bankHolder" class="mt-1 text-[11px] text-[#85887d]"></p>
+          <button onclick="copyText('view-bankAccount', this)" class="mt-5 rounded-full border border-[#69715a]/20 px-5 py-2.5 text-[11px] transition hover:bg-[#69715a] hover:text-white">Salin Nomor Rekening</button>
+        </article>
+        <article class="reveal delay-1 rounded-[24px] bg-[#fdfcf8] p-6 text-[#2d3028]">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#69715a]">QRIS</p>
+          <img id="qris-image" src="" alt="QRIS" class="mx-auto mt-4 h-44 w-44 rounded-xl border border-[#69715a]/10 object-contain p-2" />
+          <p id="view-qrisNmid" class="mt-3 text-[10px] text-[#85887d]"></p>
+          <button onclick="downloadQRIS()" class="mt-4 rounded-full bg-[#69715a] px-5 py-2.5 text-[11px] text-white transition hover:-translate-y-1">Unduh QRIS</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="wishes" class="paper px-7 py-20">
+      <div class="reveal text-center">
+        <p class="text-[10px] uppercase tracking-[0.32em] text-[#69715a]">RSVP</p>
+        <h3 class="mt-3 font-display text-[38px]">Ucapan &amp; Doa</h3>
+        <p class="mx-auto mt-3 max-w-[320px] text-xs leading-6 text-[#85887d]">Berikan ucapan terbaik dan konfirmasi kehadiran Anda.</p>
+      </div>
+
+      <form onsubmit="addWish(event)" class="reveal delay-1 mt-8 space-y-3">
+        <input type="text" id="sender-name" required placeholder="Nama Anda" class="w-full rounded-2xl border border-[#69715a]/15 bg-white/70 px-4 py-3.5 text-sm outline-none transition focus:border-[#69715a]" />
+        <select id="attendance" class="w-full rounded-2xl border border-[#69715a]/15 bg-white/70 px-4 py-3.5 text-sm outline-none transition focus:border-[#69715a]">
+          <option value="Hadir">InsyaAllah Hadir</option>
+          <option value="Berhalangan">Maaf, Berhalangan Hadir</option>
+        </select>
+        <textarea id="wish-message" rows="4" required placeholder="Tulis ucapan dan doa terbaik..." class="w-full resize-none rounded-2xl border border-[#69715a]/15 bg-white/70 px-4 py-3.5 text-sm outline-none transition focus:border-[#69715a]"></textarea>
+        <button type="submit" class="w-full rounded-2xl bg-[#69715a] py-3.5 text-sm font-medium text-white transition duration-300 hover:-translate-y-1 hover:bg-[#4c533f]">Kirim Ucapan</button>
+      </form>
+
+      <div id="wishes-list" class="mt-8 max-h-[360px] space-y-3 overflow-y-auto pr-1">
+        <article class="rounded-2xl border border-[#69715a]/10 bg-white/75 p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold">Sahabat Dekat</span>
+            <span class="rounded-full bg-[#69715a]/10 px-2 py-1 text-[9px] text-[#69715a]">Hadir</span>
+          </div>
+          <p class="mt-2 text-xs leading-5 text-[#777a70]">Selamat menempuh hidup baru! Semoga menjadi keluarga yang sakinah, mawaddah, dan warahmah.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="relative min-h-[340px] overflow-hidden bg-[#2d3028] px-8 py-16 text-center text-white">
+      <div class="leaf -left-24 top-[-60px]"></div>
+      <div class="leaf -right-24 bottom-[-80px] rotate-[150deg]"></div>
+      <p class="reveal text-[10px] uppercase tracking-[0.32em] text-[#d7c696]">Thank You</p>
+      <h3 id="footer-names" class="reveal delay-1 mt-5 font-display text-[42px] leading-tight"></h3>
+      <p class="reveal delay-2 mx-auto mt-5 max-w-[310px] text-xs leading-7 text-white/60">Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih yang sebesar-besarnya.</p>
+      <div class="reveal delay-3 mx-auto mt-7 h-px w-12 bg-[#d7c696]/70"></div>
+    </footer>
+
+    <div id="loading-bar" class="fixed left-0 top-0 z-[80] h-[2px] w-0 bg-[#d7c696] transition-[width] duration-700"></div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    const previewData = sessionStorage.getItem("PREVIEW_INVITATION_CONFIG");
+    const cfg = previewData ? JSON.parse(previewData) : (window.INVITATION_CONFIG || {});
+
+    document.title = `${cfg.coverTitle || "Undangan Pernikahan"} - ${cfg.coupleShortName || ""}`;
+
+    const fields = [
+      "coverTitle", "coupleShortName", "openingGreeting", "openingText",
+      "groomName", "groomParents", "brideName", "brideParents",
+      "event1Title", "event1Date", "event1Time",
+      "event2Title", "event2Date", "event2Time",
+      "venueName", "venueAddress", "bankName", "bankAccount", "bankHolder", "qrisNmid"
+    ];
+    fields.forEach(key => {
+      const el = document.getElementById("view-" + key);
+      if (el) el.textContent = cfg[key] || "";
+    });
+
+    document.getElementById("view-groomNameCard").textContent = cfg.groomName || "";
+    document.getElementById("view-brideNameCard").textContent = cfg.brideName || "";
+    document.getElementById("footer-names").textContent = cfg.coupleShortName || "";
+    document.getElementById("view-mapsUrl").href = cfg.mapsUrl || "#";
+    document.getElementById("qris-image").src = cfg.qrisImage || "";
+    document.getElementById("bg-music").src = cfg.musicUrl || "";
+
+    const gallery = cfg.gallery || [];
+    document.getElementById("cover-photo").src = gallery[0] || "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85";
+    ["portrait-groom", "portrait-bride", "couple-groom-photo", "couple-bride-photo"].forEach((id, idx) => {
+      document.getElementById(id).src = gallery[(idx % 2) + 1] || gallery[0] || "";
+    });
+
+    ["story-one", "story-two", "story-three"].forEach((id, idx) => {
+      const key = ["storyOne", "storyTwo", "storyThree"][idx];
+      if (cfg[key]) document.getElementById(id).textContent = cfg[key];
+    });
+
+    document.getElementById("view-gallery").innerHTML = gallery.map((src, idx) => {
+      const className = idx === 0 ? "col-span-2 aspect-[16/10]" : (idx % 3 === 0 ? "col-span-2 aspect-[16/9]" : "aspect-[3/4]");
+      return `<button onclick="openLightbox('${src}')" class="reveal ${idx % 2 ? "delay-1" : ""} ${className} overflow-hidden rounded-[18px] bg-[#69715a]/10">
+        <img src="${src}" alt="Foto ${idx + 1}" class="h-full w-full object-cover transition duration-700 hover:scale-105" />
+      </button>`;
+    }).join("");
+
+    function splitTextToCharacters(element, extraClass) {
+      const text = element.textContent.trim();
+      const characters = [];
+      element.setAttribute("aria-label", text);
+      element.replaceChildren();
+
+      text.split(/\s+/).forEach((word, wordIndex) => {
+        if (wordIndex) element.append(document.createTextNode(" "));
+        const wordWrapper = document.createElement("span");
+        wordWrapper.className = "split-word";
+        wordWrapper.setAttribute("aria-hidden", "true");
+
+        Array.from(word).forEach(character => {
+          const characterElement = document.createElement("span");
+          characterElement.className = `split-char${extraClass ? ` ${extraClass}` : ""}`;
+          characterElement.textContent = character;
+          wordWrapper.appendChild(characterElement);
+          characters.push(characterElement);
+        });
+
+        element.appendChild(wordWrapper);
+      });
+
+      return characters;
+    }
+
+    const coverNameCharacters = splitTextToCharacters(document.getElementById("view-coupleShortName"));
+    const groomNameCharacters = splitTextToCharacters(document.getElementById("view-groomName"), "hero-name-char");
+    const brideNameCharacters = splitTextToCharacters(document.getElementById("view-brideName"), "hero-name-char");
+
+    const params = new URLSearchParams(window.location.search);
+    const guest = params.get("to");
+    if (guest) {
+      document.getElementById("guest-name").textContent = guest;
+      document.getElementById("sender-name").value = guest;
+    }
+
+    const music = document.getElementById("bg-music");
+    let isPlaying = false;
+    let autoScrollActive = false;
+    let autoScrollFrame = 0;
+    let previousFrameTime = 0;
+    let pendingScrollDistance = 0;
+    const usesSmoothScroll = document.documentElement.classList.contains("scroll-smooth");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animationsAvailable = Boolean(window.gsap && window.ScrollTrigger);
+    let invitationOpened = false;
+    let invitationTimeline;
+
+    function runAutoScroll(timestamp) {
+      if (!autoScrollActive) return;
+      if (previousFrameTime) {
+        const elapsed = Math.min(timestamp - previousFrameTime, 50);
+        pendingScrollDistance += elapsed * 0.018;
+        if (pendingScrollDistance >= 1) {
+          window.scrollBy(0, pendingScrollDistance);
+          pendingScrollDistance = 0;
+        }
+      }
+      previousFrameTime = timestamp;
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= maxScroll - 1) {
+        setAutoScroll(false);
+        return;
+      }
+      autoScrollFrame = requestAnimationFrame(runAutoScroll);
+    }
+
+    function setAutoScroll(active) {
+      autoScrollActive = active;
+      const button = document.getElementById("autoscroll-btn");
+      document.getElementById("autoscroll-icon").textContent = active ? "Ⅱ" : "▶";
+      document.getElementById("autoscroll-label").textContent = active ? "Jeda scroll" : "Lanjut scroll";
+      button.setAttribute("aria-label", active ? "Jeda scroll otomatis" : "Lanjutkan scroll otomatis");
+
+      if (active) {
+        document.documentElement.classList.remove("scroll-smooth");
+        previousFrameTime = 0;
+        pendingScrollDistance = 0;
+        autoScrollFrame = requestAnimationFrame(runAutoScroll);
+      } else {
+        cancelAnimationFrame(autoScrollFrame);
+        if (usesSmoothScroll) document.documentElement.classList.add("scroll-smooth");
+      }
+    }
+
+    function toggleAutoScroll() {
+      setAutoScroll(!autoScrollActive);
+    }
+
+    function pauseAutoScrollForInteraction(event) {
+      if (!autoScrollActive || event.target.closest("#autoscroll-btn")) return;
+      setAutoScroll(false);
+    }
+
+    function setMusicPlaying(playing) {
+      isPlaying = playing;
+      const button = document.getElementById("music-btn");
+      document.getElementById("music-icon").textContent = playing ? "♫" : "×";
+      button.title = playing ? "Jeda musik" : "Putar musik";
+      button.setAttribute("aria-label", playing ? "Jeda musik" : "Putar musik");
+    }
+
+    function reportMusicPlaybackError(error) {
+      setMusicPlaying(false);
+      const button = document.getElementById("music-btn");
+      const message = "Musik gagal diputar. Periksa file atau URL musicUrl.";
+      button.title = message;
+      button.setAttribute("aria-label", message);
+      console.error("Musik latar gagal diputar:", error);
+    }
+
+    function playBackgroundMusic() {
+      music.play()
+        .then(() => setMusicPlaying(true))
+        .catch(reportMusicPlaybackError);
+    }
+
+    window.addEventListener("wheel", pauseAutoScrollForInteraction, { passive: true });
+    window.addEventListener("touchstart", pauseAutoScrollForInteraction, { passive: true });
+    window.addEventListener("keydown", event => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) {
+        pauseAutoScrollForInteraction(event);
+      }
+    });
+    document.getElementById("floating-nav").addEventListener("click", pauseAutoScrollForInteraction);
+
+    function openInvitation() {
+      if (invitationOpened) return;
+      invitationOpened = true;
+      playBackgroundMusic();
+
+      const cover = document.getElementById("cover");
+      const heroAmpersand = document.querySelector(".hero-ampersand");
+      const heroPhotos = document.querySelectorAll(".hero-photo-left, .hero-photo-right");
+      const finishOpening = () => {
+        cover.remove();
+        document.getElementById("body-page").classList.remove("overflow-hidden");
+        document.getElementById("music-btn").classList.remove("hidden");
+        document.getElementById("music-btn").classList.add("flex");
+        document.getElementById("autoscroll-btn").classList.remove("hidden");
+        document.getElementById("autoscroll-btn").classList.add("flex");
+        document.getElementById("floating-nav").classList.remove("hidden");
+        document.getElementById("floating-nav").classList.add("grid");
+        document.getElementById("home").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+
+        if (!reducedMotion) setTimeout(() => setAutoScroll(true), 1100);
+        else setAutoScroll(false);
+      };
+
+      cover.classList.add("cover-open");
+      if (reducedMotion || !animationsAvailable) {
+        finishOpening();
+      } else {
+        invitationTimeline = gsap.timeline({ onComplete: finishOpening });
+        invitationTimeline
+          .to(cover, { yPercent: -100, duration: 1.15, ease: "power4.inOut" })
+          .to(groomNameCharacters, {
+            yPercent: 0, rotationX: 0, autoAlpha: 1, duration: 0.75,
+            stagger: 0.04, ease: "power4.out"
+          }, "-=0.45")
+          .to(heroAmpersand, { y: 0, autoAlpha: 1, duration: 0.55, ease: "power4.out" }, "-=0.35")
+          .to(brideNameCharacters, {
+            yPercent: 0, rotationX: 0, autoAlpha: 1, duration: 0.75,
+            stagger: 0.04, ease: "power4.out"
+          }, "-=0.3")
+          .to(heroPhotos, { x: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out" }, "<");
+      }
+
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        music.pause();
+        setMusicPlaying(false);
+      } else {
+        playBackgroundMusic();
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("is-open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("is-open");
+    }
+
+    async function downloadQRIS() {
+      const img = document.getElementById("qris-image");
+      try {
+        const res = await fetch(img.src);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "QRIS-Amplop-Digital.png";
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch {
+        window.open(img.src, "_blank");
+      }
+    }
+
+    function updateCountdown() {
+      const target = new Date(cfg.countdownTarget).getTime();
+      const diff = target - Date.now();
+      const values = diff > 0 ? {
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor(diff / 3600000) % 24,
+        minutes: Math.floor(diff / 60000) % 60,
+        seconds: Math.floor(diff / 1000) % 60
+      } : { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
+      Object.entries(values).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        const text = String(value).padStart(2, "0");
+        if (el.textContent !== text) {
+          el.textContent = text;
+          el.classList.remove("countdown-flip");
+          void el.offsetWidth;
+          el.classList.add("countdown-flip");
+        }
+      });
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    async function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).textContent;
+      try { await navigator.clipboard.writeText(text); } catch {}
+      const original = btn.textContent;
+      btn.textContent = "✓ Nomor tersalin";
+      setTimeout(() => btn.textContent = original, 2000);
+    }
+
+    function addWish(event) {
+      event.preventEvent?.();
+      event.preventDefault();
+      const name = document.getElementById("sender-name").value;
+      const status = document.getElementById("attendance").value;
+      const message = document.getElementById("wish-message").value;
+      const card = document.createElement("article");
+      card.className = "wish-enter rounded-2xl border border-[#69715a]/10 bg-white/75 p-4";
+
+      const top = document.createElement("div");
+      top.className = "flex items-center justify-between";
+      const nameEl = document.createElement("span");
+      nameEl.className = "text-xs font-semibold";
+      nameEl.textContent = name;
+      const statusEl = document.createElement("span");
+      statusEl.className = "rounded-full px-2 py-1 text-[9px] " + (status === "Hadir" ? "bg-[#69715a]/10 text-[#69715a]" : "bg-[#2d3028]/10 text-[#2d3028]");
+      statusEl.textContent = status;
+      top.append(nameEl, statusEl);
+
+      const messageEl = document.createElement("p");
+      messageEl.className = "mt-2 text-xs leading-5 text-[#777a70]";
+      messageEl.textContent = message;
+      card.append(top, messageEl);
+      document.getElementById("wishes-list").prepend(card);
+      document.getElementById("wish-message").value = "";
+    }
+
+    function initializeAnimations() {
+      if (!animationsAvailable) {
+        console.error("GSAP dan ScrollTrigger gagal dimuat; animasi dinonaktifkan.");
+        document.querySelectorAll(".hero-name-char").forEach(character => {
+          character.style.visibility = "visible";
+        });
+        return;
+      }
+      gsap.registerPlugin(ScrollTrigger);
+
+      const heroAmpersand = document.querySelector(".hero-ampersand");
+      const heroPhotos = document.querySelectorAll(".hero-photo-left, .hero-photo-right");
+      if (reducedMotion) {
+        gsap.set([...groomNameCharacters, ...brideNameCharacters, heroAmpersand], { clearProps: "all", autoAlpha: 1 });
+        gsap.set(heroPhotos, { clearProps: "all", autoAlpha: 1 });
+        document.querySelectorAll(".reveal, .reveal-left, .reveal-right").forEach(element => {
+          gsap.set(element, { clearProps: "all" });
+        });
+        return;
+      }
+
+      gsap.set([...groomNameCharacters, ...brideNameCharacters], {
+        yPercent: 110, rotationX: -45, autoAlpha: 0, transformPerspective: 600
+      });
+      gsap.set(heroAmpersand, { y: 14, autoAlpha: 0 });
+      gsap.set(".hero-photo-left", { x: -40, autoAlpha: 0 });
+      gsap.set(".hero-photo-right", { x: 40, autoAlpha: 0 });
+
+      gsap.fromTo(coverNameCharacters,
+        { yPercent: 110, rotationX: -45 },
+        { yPercent: 0, rotationX: 0, duration: 0.85, stagger: 0.04, ease: "power4.out", delay: 0.15 }
+      );
+      gsap.to(".orbit-text", { rotation: 360, duration: 24, repeat: -1, ease: "none" });
+      gsap.to(".cover-orb-one", { x: 38, y: 28, scale: 1.16, duration: 8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to(".cover-orb-two", { x: -34, y: -24, scale: 0.92, duration: 10, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to(".cover-orb-three", { x: 22, y: -30, scale: 1.12, duration: 9, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to("#home", {
+        backgroundPosition: "100% 100%, 0% 0%",
+        duration: 32,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      const revealGroups = new Map();
+      [
+        [".reveal", { y: 24 }],
+        [".reveal-left", { x: -24 }],
+        [".reveal-right", { x: 24 }]
+      ].forEach(([selector, fromVars]) => {
+        document.querySelectorAll(selector).forEach(element => {
+          const section = element.closest("section, footer") || element.parentElement;
+          if (!revealGroups.has(section)) revealGroups.set(section, []);
+          revealGroups.get(section).push({ element, fromVars });
+        });
+      });
+
+      revealGroups.forEach((items, section) => {
+        const groupedByEffect = new Map();
+        items.forEach(item => {
+          const key = Object.keys(item.fromVars)[0];
+          if (!groupedByEffect.has(key)) groupedByEffect.set(key, { fromVars: item.fromVars, elements: [] });
+          groupedByEffect.get(key).elements.push(item.element);
+        });
+
+        groupedByEffect.forEach(group => {
+          gsap.from(group.elements, {
+            ...group.fromVars,
+            autoAlpha: 0,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: { trigger: section, start: "top 85%", once: true }
+          });
+        });
+      });
+
+      document.querySelectorAll(".leaf").forEach((leaf, index) => {
+        gsap.to(leaf, {
+          y: index % 2 ? -55 : 55,
+          rotation: index % 2 ? -10 : 10,
+          ease: "none",
+          scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: true }
+        });
+      });
+
+      const marquee = document.getElementById("quote-marquee");
+      const marqueeTween = gsap.to(marquee, { xPercent: -50, duration: 22, ease: "none", repeat: -1 });
+      ScrollTrigger.create({
+        trigger: marquee,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate(self) {
+          const speed = gsap.utils.clamp(0.35, 2.4, Math.abs(self.getVelocity()) / 650);
+          marqueeTween.timeScale((self.direction || 1) * speed);
+        }
+      });
+    }
+    initializeAnimations();
+
+    window.addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = max > 0 ? (window.scrollY / max) * 100 : 0;
+      document.getElementById("loading-bar").style.width = percent + "%";
+    }, { passive: true });
+  </script>
+</body>
+</html>

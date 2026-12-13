@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Konfigurasi Undangan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+  <script src="./config.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 min-h-screen py-8 px-4">
+
+  <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+    <!-- Header -->
+    <div class="bg-stone-900 text-white px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-bold text-lg">⚙️ Konfigurasi Undangan Digital</h1>
+        <p class="text-xs text-stone-400">Edit konten, preview hasil, lalu download config.js untuk di-push ke GitHub</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openLivePreview()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition">
+          👁️ Live Preview
+        </button>
+        <button onclick="downloadConfigJS()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+          ⬇️ Download config.js
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Navigasi -->
+    <div class="flex border-b border-stone-200 bg-stone-50 text-xs font-semibold">
+      <button onclick="switchTab('tab-mempelai')" id="btn-tab-mempelai" class="flex-1 py-3.5 border-b-2 border-amber-700 text-amber-800 bg-white">1. Mempelai &amp; Acara</button>
+      <button onclick="switchTab('tab-media')" id="btn-tab-media" class="flex-1 py-3.5 border-b-2 border-transparent text-stone-500 hover:text-stone-800">2. Galeri, QRIS &amp; Musik</button>
+      <button onclick="switchTab('tab-tamu')" id="btn-tab-tamu" class="flex-1 py-3.5 border-b-2 border-transparent text-stone-500 hover:text-stone-800">3. Generator Link Tamu</button>
+    </div>
+
+    <!-- Form Isi -->
+    <div class="p-6 space-y-6 text-sm">
+      
+      <!-- TAB 1 -->
+      <div id="tab-mempelai" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Judul Cover</label>
+            <input type="text" data-cfg="coverTitle" class="cfg-input w-full px-3 py-2 border border-stone-300 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Nama Panggilan Pasangan</label>
+            <input type="text" data-cfg="coupleShortName" class="cfg-input w-full px-3 py-2 border border-stone-300 rounded-lg text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Salam Pembuka</label>
+            <input type="text" data-cfg="openingGreeting" class="cfg-input w-full px-3 py-2 border border-stone-300 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Target Countdown</label>
+            <input type="datetime-local" data-cfg="countdownTarget" class="cfg-input w-full px-3 py-2 border border-stone-300 rounded-lg text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Kalimat Pengantar</label>
+          <textarea rows="2" data-cfg="openingText" class="cfg-input w-full px-3 py-2 border border-stone-300 rounded-lg text-xs"></textarea>
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl border border-stone-200 space-y-3">
+          <p class="text-xs font-bold text-stone-800">Cerita Perjalanan</p>
+          <div>
+            <label class="block text-[11px] text-stone-600 mb-1">Awal Bertemu</label>
+            <textarea rows="2" data-cfg="storyOne" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] text-stone-600 mb-1">Melangkah Bersama</label>
+            <textarea rows="2" data-cfg="storyTwo" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] text-stone-600 mb-1">Janji Suci</label>
+            <textarea rows="2" data-cfg="storyThree" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"></textarea>
+          </div>
+        </div>
+
+        <div class="p-4 bg-amber-50/60 rounded-xl border border-amber-200/80 space-y-3">
+          <p class="text-xs font-bold text-amber-900">Data Mempelai</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-stone-600 mb-1">Nama Mempelai Pria</label>
+              <input type="text" data-cfg="groomName" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-600 mb-1">Orang Tua Mempelai Pria</label>
+              <input type="text" data-cfg="groomParents" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-600 mb-1">Nama Mempelai Wanita</label>
+              <input type="text" data-cfg="brideName" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-600 mb-1">Orang Tua Mempelai Wanita</label>
+              <input type="text" data-cfg="brideParents" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl border border-stone-200 space-y-3">
+          <p class="text-xs font-bold text-stone-800">Jadwal &amp; Lokasi Acara</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" data-cfg="event1Title" placeholder="Judul Acara 1" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="event1Date" placeholder="Hari, Tanggal" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="event1Time" placeholder="Jam" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" data-cfg="event2Title" placeholder="Judul Acara 2" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="event2Date" placeholder="Hari, Tanggal" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="event2Time" placeholder="Jam" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" data-cfg="venueName" placeholder="Nama Tempat" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="mapsUrl" placeholder="Link Google Maps" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+          </div>
+          <input type="text" data-cfg="venueAddress" placeholder="Alamat Lengkap" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div id="tab-media" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">URL/path file Musik Latar</label>
+          <input type="text" data-cfg="musicUrl" placeholder="./assets/music.wav" class="cfg-input w-full px-3 py-2 border border-stone-300 rounded-lg text-xs" />
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl border border-stone-200 space-y-3">
+          <p class="text-xs font-bold text-stone-800">Amplop Digital (Rekening &amp; QRIS)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" data-cfg="bankName" placeholder="Nama Bank" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="bankAccount" placeholder="No. Rekening" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            <input type="text" data-cfg="bankHolder" placeholder="Atas Nama" class="cfg-input px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-[11px] text-stone-600 mb-1">Upload Gambar QRIS (Otomatis dikonversi ke config.js)</label>
+              <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="text-xs w-full" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-600 mb-1">NMID / Keterangan QRIS</label>
+              <input type="text" data-cfg="qrisNmid" class="cfg-input w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl border border-stone-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-stone-800">Galeri Foto</p>
+            <label class="px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs cursor-pointer hover:bg-amber-900">
+              + Upload Foto
+              <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div id="admin-gallery-list" class="grid grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div id="tab-tamu" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Domain Undangan Anda</label>
+          <input type="text" id="base-invite-url" class="w-full px-3 py-2 border border-stone-300 rounded-lg text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Daftar Nama Tamu (1 nama per baris)</label>
+          <textarea id="guest-list-input" rows="5" placeholder="Bapak Budi Santoso&#10;Ibu Siti Aminah &amp; Keluarga" class="w-full px-3 py-2 border border-stone-300 rounded-lg text-xs"></textarea>
+        </div>
+        <button onclick="generateGuestLinks()" class="px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-medium hover:bg-stone-700">
+          Generate Link &amp; Pesan WhatsApp
+        </button>
+        <div id="generated-links-output" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cfg = JSON.parse(JSON.stringify(window.INVITATION_CONFIG || {}));
+
+    document.querySelectorAll('.cfg-input').forEach(input => {
+      const key = input.getAttribute('data-cfg');
+      input.value = cfg[key] || '';
+    });
+
+    document.getElementById('base-invite-url').value = window.location.origin + '/';
+
+    function renderGallery() {
+      document.getElementById('admin-gallery-list').innerHTML = (cfg.gallery || []).map((src, idx) => `
+        <div class="relative aspect-square rounded-lg overflow-hidden border border-stone-200">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button onclick="cfg.gallery.splice(${idx}, 1); renderGallery();" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-xs flex items-center justify-center">&times;</button>
+        </div>
+      `).join('');
+    }
+    renderGallery();
+
+    function syncInputs() {
+      document.querySelectorAll('.cfg-input').forEach(input => {
+        cfg[input.getAttribute('data-cfg')] = input.value;
+      });
+    }
+
+    function compressImage(file, maxWidth = 800, quality = 0.75) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleQrisUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      cfg.qrisImage = await compressImage(file, 500, 0.85);
+      alert('Gambar QRIS berhasil dimuat!');
+    }
+
+    async function handleGalleryUpload(e) {
+      for (const file of Array.from(e.target.files)) {
+        cfg.gallery.push(await compressImage(file, 800, 0.75));
+      }
+      renderGallery();
+    }
+
+    function openLivePreview() {
+      syncInputs();
+      sessionStorage.setItem('PREVIEW_INVITATION_CONFIG', JSON.stringify(cfg));
+      window.open('./index.html', '_blank');
+    }
+
+    function downloadConfigJS() {
+      syncInputs();
+      const content = `window.INVITATION_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`;
+      const blob = new Blob([content], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config.js';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tabId) {
+      ['tab-mempelai', 'tab-media', 'tab-tamu'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+        const btn = document.getElementById('btn-' + id);
+        btn.classList.toggle('border-amber-700', id === tabId);
+        btn.classList.toggle('text-amber-800', id === tabId);
+        btn.classList.toggle('bg-white', id === tabId);
+        btn.classList.toggle('border-transparent', id !== tabId);
+        btn.classList.toggle('text-stone-500', id !== tabId);
+      });
+    }
+
+    function generateGuestLinks() {
+      const baseUrl = document.getElementById('base-invite-url').value.trim().replace(/\/$/, '');
+      const names = document.getElementById('guest-list-input').value.split('\n').map(n => n.trim()).filter(Boolean);
+      document.getElementById('generated-links-output').innerHTML = names.map(name => {
+        const link = `${baseUrl}/?to=${encodeURIComponent(name)}`;
+        const waText = `Kepada Yth. ${name},\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.\n\nInfo lengkap & lokasi acara:\n${link}\n\nMerupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir. Terima kasih.`;
+        return `
+          <div class="p-2.5 rounded-lg border border-stone-200 bg-stone-50 flex items-center justify-between gap-2 text-xs">
+            <span class="font-medium truncate">${name}</span>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="navigator.clipboard.writeText('${link}'); this.textContent='✓'; setTimeout(()=>this.textContent='Copy Link', 1500)" class="px-2.5 py-1 rounded bg-stone-200 hover:bg-stone-300">Copy Link</button>
+              <a href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" class="px-2.5 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700">Kirim WA</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

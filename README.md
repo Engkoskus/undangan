@@ -2,6 +2,9 @@
 
 Proyek undangan digital statis siap deploy ke Vercel, Netlify, atau GitHub Pages.
 
+## Deploy ke Vercel
+Proyek ini tidak memerlukan proses build. File HTML dan aset berada langsung di root proyek, dan `vercel.json` mengatur root tersebut sebagai output statis. Pastikan **Root Directory** Vercel menunjuk ke root repository dan **Framework Preset** menggunakan **Other**.
+
 ## Cara Edit Konten
 1. Buka `admin.html` di browser (atau akses `/admin` setelah deploy).
 2. Ubah data mempelai, tanggal, lokasi, rekening, upload foto galeri, dan QRIS.

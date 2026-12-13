@@ -1,0 +1,32 @@
+window.INVITATION_CONFIG = {
+  coverTitle: "The Wedding Of",
+  coupleShortName: "Romeo & Juliet",
+  openingGreeting: "Assalamu'alaikum Wr. Wb.",
+  openingText: "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami:",
+  groomName: "Romeo Montague, S.Kom",
+  groomParents: "Putra dari Bapak Fulan & Ibu Fulanah",
+  brideName: "Juliet Capulet, S.Pd",
+  brideParents: "Putri dari Bapak Fulan & Ibu Fulanah",
+  countdownTarget: "2026-12-20T08:00:00",
+  event1Title: "Akad Nikah",
+  event1Date: "Sabtu, 20 Desember 2026",
+  event1Time: "Pukul 08.00 – 10.00 WIB",
+  event2Title: "Resepsi",
+  event2Date: "Sabtu, 20 Desember 2026",
+  event2Time: "Pukul 11.00 WIB – Selesai",
+  venueName: "Kediaman Mempelai Wanita",
+  venueAddress: "Jl. Melati No. 12, Desa Sangkanurip, Kab. Kuningan",
+  mapsUrl: "https://maps.google.com",
+  musicUrl: "./assets/music.wav",
+  bankName: "Bank BCA",
+  bankAccount: "1234567890",
+  bankHolder: "a.n. Romeo Montague",
+  qrisImage: "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=00020101021126580014ID.CO.QRIS.WWW",
+  qrisNmid: "NMID: ID1026000000001",
+  gallery: [
+    "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80",
+    "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80",
+    "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=600&q=80",
+    "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80"
+  ]
+};
