@@ -541,6 +541,17 @@
     }
 
     const music = document.getElementById("bg-music");
+    music.addEventListener("ended", () => {
+      if (isPlaying) {
+        music.currentTime = 0;
+        music.play().catch(() => {});
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isPlaying && music.paused) {
+        music.play().catch(() => {});
+      }
+    });
     let isPlaying = false;
     let autoScrollActive = false;
     let autoScrollFrame = 0;
@@ -558,8 +569,9 @@
         const elapsed = Math.min(timestamp - previousFrameTime, 50);
         pendingScrollDistance += elapsed * 0.05;
         if (pendingScrollDistance >= 1) {
-          window.scrollBy(0, pendingScrollDistance);
-          pendingScrollDistance = 0;
+          const step = Math.floor(pendingScrollDistance);
+          window.scrollTo(0, window.scrollY + step);
+          pendingScrollDistance -= step;
         }
       }
       previousFrameTime = timestamp;
@@ -723,7 +735,9 @@
     }
 
     function updateCountdown() {
-      const target = new Date(cfg.countdownTarget).getTime();
+      const rawTarget = String(cfg.countdownTarget || "").trim().replace(" ", "T");
+      const target = new Date(rawTarget).getTime();
+      if (Number.isNaN(target)) return;
       const diff = target - Date.now();
       const values = diff > 0 ? {
         days: Math.floor(diff / 86400000),
