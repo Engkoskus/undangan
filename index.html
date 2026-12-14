@@ -556,7 +556,7 @@
       if (!autoScrollActive) return;
       if (previousFrameTime) {
         const elapsed = Math.min(timestamp - previousFrameTime, 50);
-        pendingScrollDistance += elapsed * 0.018;
+        pendingScrollDistance += elapsed * 0.05;
         if (pendingScrollDistance >= 1) {
           window.scrollBy(0, pendingScrollDistance);
           pendingScrollDistance = 0;
