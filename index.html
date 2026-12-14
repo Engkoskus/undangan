@@ -157,7 +157,16 @@
       .hero-name-char { visibility: visible; }
     }
   </style>
-  <script src="./config.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawInv = (params.get("inv") || "").trim();
+      const safeSlug = /^[a-z0-9_-]+$/i.test(rawInv) ? rawInv : "";
+      window.INVITATION_SLUG = safeSlug || "demo";
+      const src = safeSlug ? `./configs/${safeSlug}.js` : "./config.js";
+      document.write(`<script src="${src}"><\/script>`);
+    })();
+  </script>
 </head>
 <body class="overflow-hidden text-[#2d3028]" id="body-page">
   <audio id="bg-music" loop preload="auto"></audio>
@@ -824,8 +833,9 @@
 
       submitButton.disabled = false;
       try {
+        const slug = encodeURIComponent(window.INVITATION_SLUG || "demo");
         const response = await fetch(
-          `${settings.url}/rest/v1/wedding_rsvps?select=id,sender_name,attendance,message,created_at&order=created_at.desc&limit=100`,
+          `${settings.url}/rest/v1/wedding_rsvps?select=id,sender_name,attendance,message,created_at&invitation_slug=eq.${slug}&order=created_at.desc&limit=100`,
           {
             headers: getSupabaseHeaders(settings),
             cache: "no-store"
@@ -885,7 +895,12 @@
             ...getSupabaseHeaders(settings, true),
             Prefer: "return=minimal"
           },
-          body: JSON.stringify({ sender_name: senderName, attendance, message })
+          body: JSON.stringify({
+            invitation_slug: window.INVITATION_SLUG || "demo",
+            sender_name: senderName,
+            attendance,
+            message
+          })
         });
         if (!response.ok) throw new Error(`Supabase menolak RSVP (${response.status}).`);
 

@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator Sharelink Undangan</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./config.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawInv = (params.get("inv") || "").trim();
+      const safeSlug = /^[a-z0-9_-]+$/i.test(rawInv) ? rawInv : "";
+      window.INVITATION_SLUG = safeSlug;
+      const src = safeSlug ? `./configs/${safeSlug}.js` : "./config.js";
+      document.write(`<script src="${src}"><\/script>`);
+    })();
+  </script>
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-800 antialiased">
   <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
@@ -167,6 +176,9 @@
     function buildInviteUrl(baseUrl, guestName) {
       const cleanBase = baseUrl.trim() || window.location.origin + "/";
       const url = new URL(cleanBase, window.location.origin);
+      if (window.INVITATION_SLUG) {
+        url.searchParams.set("inv", window.INVITATION_SLUG);
+      }
       url.searchParams.set("to", guestName);
       return url.toString();
     }
